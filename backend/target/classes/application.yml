@@ -5,17 +5,21 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/habitiq?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
     username: root
-    password: root
+    password: Smrithi@123
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: false
+    show-sql: true
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
+
+  task:
+    scheduling:
+      enabled: true
 
 server:
   port: 8080

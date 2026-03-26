@@ -13,7 +13,7 @@ public class HabitDto {
         @NotBlank
         private String name;
         private String description;
-        private String category;
+        private Long categoryId;
         private Habit.Difficulty difficulty = Habit.Difficulty.MEDIUM;
         private Habit.Frequency frequency = Habit.Frequency.DAILY;
         private String color = "#4CAF50";
@@ -23,7 +23,7 @@ public class HabitDto {
     public static class UpdateRequest {
         private String name;
         private String description;
-        private String category;
+        private Long categoryId;
         private Habit.Difficulty difficulty;
         private Habit.Frequency frequency;
         private String color;
@@ -35,7 +35,8 @@ public class HabitDto {
         private Long id;
         private String name;
         private String description;
-        private String category;
+        private Long categoryId;
+        private String categoryName;
         private Habit.Difficulty difficulty;
         private Habit.Frequency frequency;
         private String color;

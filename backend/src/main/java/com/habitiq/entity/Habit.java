@@ -19,14 +19,15 @@ public class Habit {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
+
     @Column(nullable = false, length = 100)
     private String name;
 
     @Column(length = 255)
     private String description;
-
-    @Column(length = 50)
-    private String category;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -49,6 +50,10 @@ public class Habit {
     @OneToMany(mappedBy = "habit", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<HabitLog> logs = new ArrayList<>();
+
+    @OneToMany(mappedBy = "habit", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Goal> goals = new ArrayList<>();
 
     @OneToOne(mappedBy = "habit", cascade = CascadeType.ALL, orphanRemoval = true)
     private Streak streak;

@@ -33,6 +33,7 @@ public class AuthDto {
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
     public static class AuthResponse {
         private String token;
+        @Builder.Default
         private String type = "Bearer";
         private Long id;
         private String username;

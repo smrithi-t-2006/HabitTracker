@@ -38,6 +38,32 @@ public class User {
     @Builder.Default
     private Set<Habit> habits = new HashSet<>();
 
+    @Column(columnDefinition = "TEXT")
+    private String bio;
+
+    @Column(columnDefinition = "LONGTEXT")
+    private String avatar;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private String theme = "light";
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean notificationsEnabled = true;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean emailNotificationsEnabled = true;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean streakNotifications = true;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean goalNotifications = true;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 

@@ -24,6 +24,7 @@ public class HabitService {
     private final HabitLogRepository habitLogRepository;
     private final StreakRepository streakRepository;
     private final ReminderRepository reminderRepository;
+    private final CategoryRepository categoryRepository;
 
     private User getCurrentUser() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -34,11 +35,16 @@ public class HabitService {
     @Transactional
     public HabitDto.Response createHabit(HabitDto.CreateRequest request) {
         User user = getCurrentUser();
+        Category category = null;
+        if (request.getCategoryId() != null) {
+            category = categoryRepository.findById(request.getCategoryId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+        }
         Habit habit = Habit.builder()
                 .user(user)
                 .name(request.getName())
                 .description(request.getDescription())
-                .category(request.getCategory())
+                .category(category)
                 .difficulty(request.getDifficulty())
                 .frequency(request.getFrequency())
                 .color(request.getColor())
@@ -68,7 +74,11 @@ public class HabitService {
         Habit habit = findHabitForCurrentUser(id);
         if (request.getName() != null) habit.setName(request.getName());
         if (request.getDescription() != null) habit.setDescription(request.getDescription());
-        if (request.getCategory() != null) habit.setCategory(request.getCategory());
+        if (request.getCategoryId() != null) {
+            Category category = categoryRepository.findById(request.getCategoryId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+            habit.setCategory(category);
+        }
         if (request.getDifficulty() != null) habit.setDifficulty(request.getDifficulty());
         if (request.getFrequency() != null) habit.setFrequency(request.getFrequency());
         if (request.getColor() != null) habit.setColor(request.getColor());
@@ -205,7 +215,8 @@ public class HabitService {
                 .id(habit.getId())
                 .name(habit.getName())
                 .description(habit.getDescription())
-                .category(habit.getCategory())
+                .categoryId(habit.getCategory() != null ? habit.getCategory().getId() : null)
+                .categoryName(habit.getCategory() != null ? habit.getCategory().getName() : null)
                 .difficulty(habit.getDifficulty())
                 .frequency(habit.getFrequency())
                 .color(habit.getColor())
