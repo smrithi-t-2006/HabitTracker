@@ -113,10 +113,13 @@ export default function CategoriesPage() {
   const loadCategories = async () => {
     try {
       setLoading(true)
+      console.log('Loading categories...')
       const response = await categoryApi.getAll()
-      setCategories(response.data)
+      console.log('Categories response:', response.data)
+      setCategories(response.data || [])
     } catch (error) {
-      toast.error('Failed to load categories')
+      console.error('Failed to load categories:', error.response?.data || error.message)
+      toast.error('Failed to load categories: ' + (error.response?.data?.message || error.message))
     } finally {
       setLoading(false)
     }

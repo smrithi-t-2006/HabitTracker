@@ -31,14 +31,18 @@ export default function DashboardPage() {
 
   const loadData = async () => {
     try {
+      console.log('Loading dashboard data...')
       const [dashRes, todayRes] = await Promise.all([
         analyticsApi.getDashboard(),
         habitApi.getToday()
       ])
+      console.log('Dashboard response:', dashRes.data)
+      console.log('Today habits response:', todayRes.data)
       setDashboard(dashRes.data)
-      setTodayHabits(todayRes.data)
+      setTodayHabits(todayRes.data || [])
     } catch (err) {
-      console.error(err)
+      console.error('Failed to load dashboard:', err.response?.data || err.message)
+      toast.error('Failed to load dashboard: ' + (err.response?.data?.message || err.message))
     } finally {
       setLoading(false)
     }

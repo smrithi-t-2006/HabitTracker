@@ -9,9 +9,19 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    const token = localStorage.getItem('token')
     const stored = localStorage.getItem('user')
-    if (stored) {
-      setUser(JSON.parse(stored))
+    if (stored && token) {
+      try {
+        setUser(JSON.parse(stored))
+      } catch (e) {
+        localStorage.removeItem('user')
+        localStorage.removeItem('token')
+      }
+    } else {
+      // Keep auth storage consistent to avoid "logged-in UI" without JWT.
+      localStorage.removeItem('user')
+      localStorage.removeItem('token')
     }
     setLoading(false)
   }, [])
@@ -22,6 +32,10 @@ export function AuthProvider({ children }) {
       const res = await authApi.login({ username, password })
       console.log('Login response:', res.data)
       const { token, ...userData } = res.data
+      if (!token) {
+        toast.error('Login failed: token missing in response')
+        return false
+      }
       localStorage.setItem('token', token)
       localStorage.setItem('user', JSON.stringify(userData))
       setUser(userData)
@@ -45,6 +59,10 @@ export function AuthProvider({ children }) {
       const res = await authApi.register({ username, email, password, fullName })
       console.log('Register response:', res.data)
       const { token, ...userData } = res.data
+      if (!token) {
+        toast.error('Registration failed: token missing in response')
+        return false
+      }
       localStorage.setItem('token', token)
       localStorage.setItem('user', JSON.stringify(userData))
       setUser(userData)

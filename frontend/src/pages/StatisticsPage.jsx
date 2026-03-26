@@ -21,24 +21,30 @@ export default function StatisticsPage() {
 
   const loadHabits = async () => {
     try {
+      console.log('Loading habits for statistics...')
       const res = await habitApi.getAll()
-      setHabits(res.data)
-      if (res.data.length > 0) {
+      console.log('Habits response:', res.data)
+      setHabits(res.data || [])
+      if (res.data && res.data.length > 0) {
         setSelectedHabit(res.data[0].id)
       }
       setLoading(false)
     } catch (error) {
-      toast.error('Failed to load habits')
+      console.error('Failed to load habits:', error.response?.data || error.message)
+      toast.error('Failed to load habits: ' + (error.response?.data?.message || error.message))
       setLoading(false)
     }
   }
 
   const loadStats = async () => {
     try {
+      console.log('Loading stats for habit:', selectedHabit)
       const res = await statisticsApi.getStats(selectedHabit)
+      console.log('Stats response:', res.data)
       setStats(res.data)
     } catch (error) {
-      toast.error('Failed to load statistics')
+      console.error('Failed to load statistics:', error.response?.data || error.message)
+      toast.error('Failed to load statistics: ' + (error.response?.data?.message || error.message))
     }
   }
 

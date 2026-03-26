@@ -158,15 +158,19 @@ export default function JournalPage() {
   const loadData = async () => {
     try {
       setLoading(true)
+      console.log('Loading journal data...')
       const habitsRes = await habitApi.getAll()
-      setHabits(habitsRes.data)
+      console.log('Habits response:', habitsRes.data)
+      setHabits(habitsRes.data || [])
 
       if (selectedHabit) {
         const entriesRes = await journalApi.getByDate(selectedHabit, selectedDate)
+        console.log('Journal entries response:', entriesRes.data)
         setEntries(entriesRes.data || [])
       }
     } catch (error) {
-      toast.error('Failed to load entries')
+      console.error('Failed to load journal entries:', error.response?.data || error.message)
+      toast.error('Failed to load entries: ' + (error.response?.data?.message || error.message))
     } finally {
       setLoading(false)
     }

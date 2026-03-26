@@ -17,16 +17,21 @@ export default function BadgesPage() {
   const loadData = async () => {
     try {
       setLoading(true)
+      console.log('Loading badges...')
       const [allRes, userRes, countRes] = await Promise.all([
         badgeApi.getAll(),
         badgeApi.getUserBadges(),
         badgeApi.getEarnedCount()
       ])
-      setAllBadges(allRes.data)
-      setUserBadges(userRes.data)
-      setEarnedCount(countRes.data)
+      console.log('All badges response:', allRes.data)
+      console.log('User badges response:', userRes.data)
+      console.log('Earned count response:', countRes.data)
+      setAllBadges(allRes.data || [])
+      setUserBadges(userRes.data || [])
+      setEarnedCount(countRes.data || 0)
     } catch (error) {
-      toast.error('Failed to load badges')
+      console.error('Failed to load badges:', error.response?.data || error.message)
+      toast.error('Failed to load badges: ' + (error.response?.data?.message || error.message))
     } finally {
       setLoading(false)
     }

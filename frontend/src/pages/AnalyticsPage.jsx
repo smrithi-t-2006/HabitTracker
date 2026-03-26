@@ -52,7 +52,10 @@ export default function AnalyticsPage() {
 
   if (loading) return <div className="flex items-center justify-center h-64"><p className="text-gray-500">Loading analytics...</p></div>
 
-  const dayPerfShort = dayPerf.map(d => ({ ...d, day: d.dayOfWeek.substring(0, 3) }))
+  const dayPerfShort = dayPerf.map((d) => {
+    const dayLabel = typeof d?.dayOfWeek === 'string' ? d.dayOfWeek.slice(0, 3) : 'N/A'
+    return { ...d, day: dayLabel }
+  })
 
   return (
     <div className="space-y-8">

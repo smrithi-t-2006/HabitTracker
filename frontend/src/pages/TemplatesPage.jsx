@@ -141,13 +141,18 @@ export default function TemplatesPage() {
   const loadData = async () => {
     try {
       setLoading(true)
+      console.log('Loading templates and categories...')
       const [templatesRes, categoriesRes] = await Promise.all([
         templateApi.getAll(),
         categoryApi.getAll()
       ])
-      setTemplates(templatesRes.data)
-      setCategories(categoriesRes.data)
+      console.log('Templates response:', templatesRes.data)
+      console.log('Categories response:', categoriesRes.data)
+      setTemplates(templatesRes.data || [])
+      setCategories(categoriesRes.data || [])
     } catch (error) {
+      console.error('Failed to load templates/categories:', error.response?.data || error.message)
+      toast.error('Failed to load: ' + (error.response?.data?.message || error.message))
       toast.error('Failed to load data')
     } finally {
       setLoading(false)

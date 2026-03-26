@@ -145,14 +145,18 @@ export default function GoalsPage() {
   const loadData = async () => {
     try {
       setLoading(true)
+      console.log('Loading goals and habits...')
       const [goalsRes, habitsRes] = await Promise.all([
         goalApi.getActive(),
         habitApi.getAll()
       ])
-      setGoals(goalsRes.data)
-      setHabits(habitsRes.data)
+      console.log('Goals response:', goalsRes.data)
+      console.log('Habits response:', habitsRes.data)
+      setGoals(goalsRes.data || [])
+      setHabits(habitsRes.data || [])
     } catch (error) {
-      toast.error('Failed to load goals')
+      console.error('Failed to load goals/habits:', error.response?.data || error.message)
+      toast.error('Failed to load: ' + (error.response?.data?.message || error.message))
     } finally {
       setLoading(false)
     }

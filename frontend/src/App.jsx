@@ -17,8 +17,9 @@ import ProfilePage from './pages/ProfilePage'
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
+  const hasToken = Boolean(localStorage.getItem('token'))
   if (loading) return <div className="flex items-center justify-center h-screen">Loading...</div>
-  return user ? children : <Navigate to="/login" />
+  return user && hasToken ? children : <Navigate to="/login" />
 }
 
 export default function App() {

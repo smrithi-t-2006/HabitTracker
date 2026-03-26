@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Brain } from 'lucide-react'
+import toast from 'react-hot-toast'
 
 export default function RegisterPage() {
   const [form, setForm] = useState({ username: '', email: '', password: '', fullName: '' })
@@ -9,10 +10,12 @@ export default function RegisterPage() {
   const { register, user } = useAuth()
   const navigate = useNavigate()
 
-  if (user) {
-    navigate('/')
-    return null
-  }
+  // Navigate to dashboard when user is authenticated
+  useEffect(() => {
+    if (user) {
+      navigate('/', { replace: true })
+    }
+  }, [user, navigate])
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
@@ -29,12 +32,7 @@ export default function RegisterPage() {
     const success = await register(form.username, form.email, form.password, form.fullName)
     console.log('Register function returned:', success)
     setLoading(false)
-    if (success) {
-      console.log('Registration successful, navigating to home')
-      navigate('/')
-    } else {
-      console.log('Registration failed')
-    }
+    // useEffect will handle navigation when user state updates
   }
 
   return (

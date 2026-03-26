@@ -104,9 +104,14 @@ export default function HabitsPage() {
 
   const loadHabits = async () => {
     try {
+      console.log('Loading habits...')
       const res = await habitApi.getAll()
-      setHabits(res.data)
-    } catch (err) { console.error(err) }
+      console.log('Habits response:', res.data)
+      setHabits(res.data || [])
+    } catch (err) { 
+      console.error('Failed to load habits:', err.response?.data || err.message)
+      toast.error('Failed to load habits: ' + (err.response?.data?.message || err.message))
+    }
     finally { setLoading(false) }
   }
 

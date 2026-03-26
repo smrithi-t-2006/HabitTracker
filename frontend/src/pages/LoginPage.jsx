@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Brain } from 'lucide-react'
+import toast from 'react-hot-toast'
 
 export default function LoginPage() {
   const [username, setUsername] = useState('')
@@ -10,10 +11,12 @@ export default function LoginPage() {
   const { login, user } = useAuth()
   const navigate = useNavigate()
 
-  if (user) {
-    navigate('/')
-    return null
-  }
+  // Navigate to dashboard when user is authenticated
+  useEffect(() => {
+    if (user) {
+      navigate('/', { replace: true })
+    }
+  }, [user, navigate])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -28,12 +31,7 @@ export default function LoginPage() {
     const success = await login(username, password)
     console.log('Login function returned:', success)
     setLoading(false)
-    if (success) {
-      console.log('Login successful, navigating to home')
-      navigate('/')
-    } else {
-      console.log('Login failed')
-    }
+    // useEffect will handle navigation when user state updates
   }
 
   return (

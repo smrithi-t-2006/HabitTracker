@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitIQ Data Loading Diagnostic</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; color: #333; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        h1 { color: #2c3e50; margin-bottom: 10px; }
+        .subtitle { color: #7f8c8d; margin-bottom: 30px; }
+        .section { background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .section h2 { color: #34495e; font-size: 18px; margin-bottom: 15px; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: 500; margin-bottom: 5px; color: #2c3e50; }
+        input, textarea { width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 4px; font-family: monospace; font-size: 12px; }
+        button { padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px; font-weight: 500; }
+        button:hover { background: #2980b9; }
+        button.success { background: #27ae60; }
+        button.error { background: #e74c3c; }
+        button.warning { background: #f39c12; }
+        .output { background: #ecf0f1; padding: 15px; border-radius: 4px; margin-top: 10px; border-left: 4px solid #3498db; max-height: 300px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; font-family: monospace; font-size: 11px; }
+        .success-text { color: #27ae60; }
+        .error-text { color: #e74c3c; }
+        .warning-text { color: #f39c12; }
+        .info-text { color: #3498db; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+        .badge { display: inline-block; padding: 5px 10px; border-radius: 20px; font-size: 12px; margin-right: 10px; margin-bottom: 10px; }
+        .badge.success { background: #d5f4e6; color: #27ae60; }
+        .badge.error { background: #fadbd8; color: #e74c3c; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 HabitIQ Data Loading Diagnostic</h1>
+        <p class="subtitle">Test authentication, API connectivity, and data loading</p>
+
+        <div class="section">
+            <h2>Step 1: Authentication Status</h2>
+            <div id="authStatus" style="margin-bottom: 15px;"></div>
+            <button onclick="checkAuth()">Check Auth Status</button>
+            <button onclick="clearAuth()">Clear Auth</button>
+            <div id="authOutput" class="output" style="display:none;"></div>
+        </div>
+
+        <div class="section grid">
+            <div>
+                <h2>Step 2: Test Individual APIs</h2>
+                <button onclick="testAPI('habits')">Test GET /api/habits</button>
+                <button onclick="testAPI('categories')">Test GET /api/categories</button>
+                <button onclick="testAPI('templates')">Test GET /api/templates</button>
+                <button onclick="testAPI('goals')">Test GET /api/goals/active/list</button>
+                <button onclick="testAPI('badges')">Test GET /api/badges</button>
+                <div id="apiOutput" class="output" style="display:none;"></div>
+            </div>
+
+            <div>
+                <h2>Step 3: Create Test Data</h2>
+                <button onclick="createHabit()">Create Test Habit</button>
+                <button onclick="createCategory()">Create Test Category</button>
+                <button onclick="createTemplate()">Create Test Template</button>
+                <div id="createOutput" class="output" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Step 4: Network & Token Info</h2>
+            <div style="margin-bottom: 15px;">
+                <div class="badge success" id="tokenBadge" style="display:none;">✓ Token Present</div>
+                <div class="badge error" id="noTokenBadge" style="display:none;">✗ No Token</div>
+            </div>
+            <button onclick="showTokenInfo()">Show Token & Storage Info</button>
+            <div id="tokenOutput" class="output" style="display:none;"></div>
+        </div>
+
+        <div class="section">
+            <h2>Console Logs</h2>
+            <p style="color: #7f8c8d; margin-bottom: 10px;">Check your browser's Developer Console (F12) for detailed API call logs</p>
+            <button onclick="window.open('http://localhost:5173', '_blank')">Open Frontend (http://localhost:5173)</button>
+            <button onclick="location.reload()">Refresh This Page</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+
+        function log(msg, type = 'info') {
+            console.log(`[${type.toUpperCase()}] ${msg}`);
+        }
+
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            const output = document.getElementById('authOutput');
+            output.style.display = 'block';
+            
+            let html = '';
+            if (token) {
+                document.getElementById('tokenBadge').style.display = 'inline-block';
+                html += `<span class="success-text">✓ Token Found</span>\n`;
+                html += `Token (first 50 chars): ${token.substring(0, 50)}...\n\n`;
+            } else {
+                document.getElementById('noTokenBadge').style.display = 'inline-block';
+                html += `<span class="error-text">✗ No Token Found</span>\n`;
+            }
+
+            if (user) {
+                html += `<span class="success-text">✓ User Data Found</span>\n`;
+                html += `User: ${user}\n\n`;
+            } else {
+                html += `<span class="error-text">✗ No User Data Found</span>\n`;
+            }
+
+            output.innerHTML = html;
+        }
+
+        function clearAuth() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            document.getElementById('tokenBadge').style.display = 'none';
+            document.getElementById('noTokenBadge').style.display = 'inline-block';
+            alert('Auth data cleared. Refresh and login again.');
+        }
+
+        function showTokenInfo() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            const output = document.getElementById('tokenOutput');
+            output.style.display = 'block';
+            
+            let html = `<span class="info-text">--- Local Storage ---</span>\n`;
+            html += `Token present: ${token ? 'YES' : 'NO'}\n`;
+            html += `User data: ${user ? JSON.stringify(user, null, 2) : 'NONE'}\n\n`;
+            html += `<span class="info-text">--- Default Headers ---</span>\n`;
+            html += `Authorization: Bearer ${token ? token.substring(0, 30) + '...' : 'NONE'}\n`;
+            html += `Content-Type: application/json\n`;
+            
+            output.innerHTML = html;
+        }
+
+        async function testAPI(endpoint) {
+            const token = localStorage.getItem('token');
+            const output = document.getElementById('apiOutput');
+            output.style.display = 'block';
+            
+            const endpoints = {
+                'habits': '/habits',
+                'categories': '/categories',
+                'templates': '/templates',
+                'goals': '/goals/active/list',
+                'badges': '/badges'
+            };
+
+            const url = API_URL + endpoints[endpoint];
+            log(`Testing: GET ${url}`);
+            
+            try {
+                const response = await axios.get(url, {
+                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                });
+                
+                const result = `<span class="success-text">✓ ${endpoint.toUpperCase()} SUCCESS</span>\n`;
+                const status = `Status: ${response.status}\n`;
+                const count = `Items: ${Array.isArray(response.data) ? response.data.length : 'N/A'}\n`;
+                const preview = `Data: ${JSON.stringify(response.data).substring(0, 100)}...\n`;
+                
+                output.innerHTML = result + status + count + preview;
+            } catch (error) {
+                const result = `<span class="error-text">✗ ${endpoint.toUpperCase()} FAILED</span>\n`;
+                const status = `Status: ${error.response?.status || 'No Response'}\n`;
+                const message = `Error: ${error.response?.data?.message || error.message}\n`;
+                const hint = !token ? `<span class="warning-text">⚠ No token - are you logged in?</span>\n` : '';
+                
+                output.innerHTML = result + status + message + hint;
+            }
+        }
+
+        async function createHabit() {
+            const token = localStorage.getItem('token');
+            const output = document.getElementById('createOutput');
+            output.style.display = 'block';
+            
+            const habitData = {
+                name: `Test Habit ${new Date().getTime()}`,
+                description: 'Created by diagnostic tool',
+                category: Math.random() > 0.5 ? 'Health' : 'Fitness',
+                difficulty: 'MEDIUM',
+                frequency: 'DAILY',
+                color: '#' + Math.floor(Math.random()*16777215).toString(16)
+            };
+
+            try {
+                const response = await axios.post(`${API_URL}/habits`, habitData, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                output.innerHTML = `<span class="success-text">✓ Habit Created</span>\n${JSON.stringify(response.data, null, 2)}`;
+            } catch (error) {
+                output.innerHTML = `<span class="error-text">✗ Failed to create</span>\n${error.response?.data?.message || error.message}`;
+            }
+        }
+
+        async function createCategory() {
+            const token = localStorage.getItem('token');
+            const output = document.getElementById('createOutput');
+            output.style.display = 'block';
+            
+            const catData = {
+                name: `Category ${new Date().getTime()}`,
+                description: 'Test category',
+                icon: '🎯',
+                color: '#FF6B6B'
+            };
+
+            try {
+                const response = await axios.post(`${API_URL}/categories`, catData, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                output.innerHTML = `<span class="success-text">✓ Category Created</span>\n${JSON.stringify(response.data, null, 2)}`;
+            } catch (error) {
+                output.innerHTML = `<span class="error-text">✗ Failed to create</span>\n${error.response?.data?.message || error.message}`;
+            }
+        }
+
+        async function createTemplate() {
+            const token = localStorage.getItem('token');
+            const output = document.getElementById('createOutput');
+            output.style.display = 'block';
+            
+            const templateData = {
+                name: `Template ${new Date().getTime()}`,
+                description: 'Test template',
+                categoryId: 1,
+                difficulty: 'MEDIUM',
+                frequency: 'DAILY'
+            };
+
+            try {
+                const response = await axios.post(`${API_URL}/templates`, templateData, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                output.innerHTML = `<span class="success-text">✓ Template Created</span>\n${JSON.stringify(response.data, null, 2)}`;
+            } catch (error) {
+                output.innerHTML = `<span class="error-text">✗ Failed to create</span>\n${error.response?.data?.message || error.message}`;
+            }
+        }
+
+        // Run on page load
+        window.addEventListener('load', () => {
+            checkAuth();
+        });
+    </script>
+</body>
+</html>
